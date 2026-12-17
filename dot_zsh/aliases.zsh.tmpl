@@ -127,7 +127,17 @@ if ! command -v eza >/dev/null; then
 fi
 change_alias "${eza}" 'l'  "${eza} -laghH"
 change_alias "${eza}" 'lb' "${eza} -lghHB"
-change_alias "${eza}" 'ls' "${eza}"
+# eza reads file names from stdin when no path is given and stdin is not a tty,
+# so a bare `ls` in a non-interactive shell lists nothing (or blocks). Use real ls there.
+if (( $+commands[${eza}] )); then
+    ls() {
+        if [[ -t 0 ]]; then
+            ${eza} "$@"
+        else
+            command ls "$@"
+        fi
+    }
+fi
 change_alias "${eza}" 'la' "${eza} -a"
 change_alias "${eza}" 'll' "${eza} -lghH"
 
