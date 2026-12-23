@@ -128,3 +128,6 @@ fi
 # ======================== source end ========================
 
 znap fpath _ '#' # Fix the issue where fpath sometimes does not work
+
+# Claude Code cannot answer the -i confirmation prompts, so drop those aliases there.
+[[ -n $CLAUDECODE ]] && unalias cp mv rm 2>/dev/null
