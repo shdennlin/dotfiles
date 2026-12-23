@@ -1,0 +1,4 @@
+[[ -r "$HOME/.rover/env" ]] && source "$HOME/.rover/env"
+
+# Claude Code only: pass unmatched globs through like bash instead of aborting.
+[[ -n $CLAUDECODE ]] && setopt nonomatch
