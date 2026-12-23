@@ -56,6 +56,9 @@ znap source olets/zsh-window-title
 
 # from oh-my-zsh
 [[ ! -d $ZSH_CONFIG_DIR/ohmyzsh/ohmyzsh ]] && znap install ohmyzsh/ohmyzsh
+# znap does not set this; oh-my-zsh plugins expect it.
+mkdir -p "${ZSH_CACHE_DIR:=$HOME/.cache/oh-my-zsh}/completions"
+fpath+=("$ZSH_CACHE_DIR/completions")
 znap source ohmyzsh/ohmyzsh lib/clipboard
 znap source ohmyzsh/ohmyzsh lib/directories
 znap source ohmyzsh/ohmyzsh lib/history.zsh
