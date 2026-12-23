@@ -39,7 +39,10 @@ if (( $+functions[clipcopy] )) && (( $+functions[detect-clipboard] )); then
     # by name and would infinite-loop after we shadow it. Calling clipcopy
     # directly would empty the system clipboard as a side effect, so call
     # detect-clipboard instead — it only redefines functions.
-    detect-clipboard 2>/dev/null
+    # Remember whether a native tool exists: if not, clipcopy must never call
+    # omz's failing stub, which re-detects and overwrites our wrapper below.
+    typeset -gi _clip_native=0
+    detect-clipboard 2>/dev/null && _clip_native=1
 
     # Snapshot omz's resolved native clipcopy so we can fall through to it
     # for non-SSH usage.
@@ -62,10 +65,11 @@ if (( $+functions[clipcopy] )) && (( $+functions[detect-clipboard] )); then
         fi
     }
 
-    # New clipcopy: dispatch on SSH presence. Every cp* caller automatically
+    # New clipcopy: OSC 52 over SSH, or when no native tool works (e.g. shells
+    # spawned by a session daemon, which lack SSH_* vars). Every cp* caller automatically
     # benefits — they all funnel through clipcopy.
     clipcopy() {
-        if [[ -n "$SSH_CONNECTION$SSH_TTY" ]]; then
+        if [[ -n "$SSH_CONNECTION$SSH_TTY" ]] || (( ! _clip_native )); then
             _osc52_clipcopy "$@"
         else
             _native_clipcopy "$@"
